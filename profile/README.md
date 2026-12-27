@@ -36,6 +36,8 @@ their own.
 | [**zpkb**](https://github.com/go-zpkg/zpkb) | **build tool** — pure Go, written from scratch: builds a recipe and packages an artifact, with the build *target* a first-class value, so Windows PE artifacts cross-build from a linux host |
 | [**packages**](https://github.com/go-zpkg/packages) | **registry** — a pure-Go factory that builds **our own** recipes with `zpkb` and publishes **signed, attested** artifacts (SBOM + SLSA provenance + signature) |
 | [**recipes**](https://github.com/go-zpkg/recipes) | **our recipes** — read through `ZPKG_RECIPES_OVERLAY`. Each one records in `provenance` which of the project's *own* build files it was written from, and separately whose packaging was read for facts |
+| [**seed**](https://github.com/go-zpkg/seed) | **bootstrap** — gcc and glibc for x86_64 and aarch64, built from live-bootstrap's hex0 seed and published as signed images. The registry's packages are not built from it yet |
+| [**sources**](https://github.com/go-zpkg/sources) | **source archives** — reserved for signed OCI copies of upstream tarballs; it holds none yet |
 | [**mirror**](https://github.com/go-zpkg/mirror) | **mirror** — sync a local mirror of artifacts; serve it and point tools at it with `ZPKG_DIST` |
 | [**registry-viewer**](https://github.com/go-zpkg/registry-viewer) | **the tree at <https://go-zpkg.github.io/packages/>** — a `CGO_ENABLED=0` WASM app drawing the registry as a filterable `TreeTable` to a `<canvas>`, with go-widgets/toolkit and go-widgets/painter, from the `registry.json` the factory emits |
 | [**docs**](https://github.com/go-zpkg/docs) | **the documentation site** at <https://go-zpkg.github.io/docs/latest/> |
@@ -48,9 +50,9 @@ release and verifies it against `SHA256SUMS`:
 
 ```sh
 # Linux / macOS
-curl -fsSL https://go-zpkg.github.io/install.sh | sh -s -- zpkm v0.10.0
-curl -fsSL https://go-zpkg.github.io/install.sh | sh -s -- zpkx v0.39.0
-curl -fsSL https://go-zpkg.github.io/install.sh | sh -s -- zpks v0.39.0
+curl -fsSL https://go-zpkg.github.io/install.sh | sh -s -- zpkm v0.11.0
+curl -fsSL https://go-zpkg.github.io/install.sh | sh -s -- zpkx v0.47.0
+curl -fsSL https://go-zpkg.github.io/install.sh | sh -s -- zpks v0.47.0
 ```
 
 ```powershell
@@ -68,8 +70,8 @@ All three import `go-zpkg/artifact`, so there is one source of truth and no
 duplication. `net/http` with an embedded CA bundle replaces curl+openssl;
 `compress/gzip` + a pure-Go xz decoder replace info-zip+xz. The `packages`
 factory signs every artifact against a pinned key, and `ZPKG_VERIFY=1` refuses
-anything that does not verify. Everything is BSD-3-Clause, and CI does not stop
-at cross-compiling: the suites **run** under `qemu-user` on arm64, riscv64,
+anything that does not verify. The tools and `artifact` are BSD-3-Clause, and CI
+does not stop at cross-compiling: the suites **run** under `qemu-user` on arm64, riscv64,
 ppc64le, s390x and loong64 — s390x because it is big-endian and nothing else is,
 and this code reads formats it did not write.
 
